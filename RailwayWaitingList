@@ -1,0 +1,173 @@
+import java.util.*;
+
+class Passenger {
+    private String name;
+    private int age;
+    private String pnr;
+    
+    public Passenger(String name, int age, String pnr) {
+        this.name = name;
+        this.age = age;
+        this.pnr = pnr;
+    }
+    
+    public String getName() {
+        return name;
+    }
+    
+    public int getAge() {
+        return age;
+    }
+    
+    public String getPnr() {
+        return pnr;
+    }
+    
+    @Override
+    public String toString() {
+        return "Passenger{" +
+                "name='" + name + '\'' +
+                ", age=" + age +
+                ", pnr='" + pnr + '\'' +
+                '}';
+    }
+}
+
+class RailwayWaitingList {
+    private Queue<Passenger> waitingQueue;
+    private int totalSeats;
+    private int availableSeats;
+    
+    public RailwayWaitingList(int totalSeats) {
+        this.waitingQueue = new LinkedList<>();
+        this.totalSeats = totalSeats;
+        this.availableSeats = totalSeats;
+    }
+    
+    public void addPassenger(Passenger passenger) {
+        waitingQueue.add(passenger);
+        System.out.println("✓ " + passenger.getName() + " added to waiting list. Position: " + waitingQueue.size());
+    }
+    
+    public Passenger bookSeat() {
+        if (availableSeats > 0 && !waitingQueue.isEmpty()) {
+            Passenger passenger = waitingQueue.poll();
+            availableSeats--;
+            System.out.println("✓ " + passenger.getName() + " booked successfully! Seat ID: " + (totalSeats - availableSeats));
+            return passenger;
+        } else if (waitingQueue.isEmpty()) {
+            System.out.println("✗ No passengers in waiting list.");
+        } else {
+            System.out.println("✗ No seats available.");
+        }
+        return null;
+    }
+    
+    public void cancelBooking() {
+        if (availableSeats < totalSeats) {
+            availableSeats++;
+            System.out.println("✓ Booking cancelled. One seat is now available.");
+        } else {
+            System.out.println("✗ No bookings to cancel.");
+        }
+    }
+    
+    public void viewWaitingList() {
+        if (waitingQueue.isEmpty()) {
+            System.out.println("✓ Waiting list is empty.");
+        } else {
+            System.out.println("\n=== WAITING LIST ===");
+            int position = 1;
+            for (Passenger p : waitingQueue) {
+                System.out.println(position + ". " + p);
+                position++;
+            }
+        }
+    }
+    
+    public void displayStats() {
+        System.out.println("\n=== RAILWAY STATISTICS ===");
+        System.out.println("Total Seats: " + totalSeats);
+        System.out.println("Available Seats: " + availableSeats);
+        System.out.println("Booked Seats: " + (totalSeats - availableSeats));
+        System.out.println("Waiting List Size: " + waitingQueue.size());
+        System.out.println("============================\n");
+    }
+    
+    public boolean isPassengerInQueue(String pnr) {
+        for (Passenger p : waitingQueue) {
+            if (p.getPnr().equals(pnr)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+public class RailwayWaitingListApp {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        RailwayWaitingList railway = new RailwayWaitingList(5); // 5 total seats
+        
+        boolean running = true;
+        
+        while (running) {
+            System.out.println("\n===== RAILWAY WAITING LIST SYSTEM =====");
+            System.out.println("1. Add Passenger to Waiting List");
+            System.out.println("2. Book Seat from Waiting List");
+            System.out.println("3. Cancel Booking");
+            System.out.println("4. View Waiting List");
+            System.out.println("5. Display Statistics");
+            System.out.println("6. Exit");
+            System.out.print("Enter your choice: ");
+            
+            int choice = scanner.nextInt();
+            scanner.nextLine(); // Consume newline
+            
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter passenger name: ");
+                    String name = scanner.nextLine();
+                    System.out.print("Enter age: ");
+                    int age = scanner.nextInt();
+                    scanner.nextLine();
+                    System.out.print("Enter PNR (Passenger Name Record): ");
+                    String pnr = scanner.nextLine();
+                    
+                    if (!railway.isPassengerInQueue(pnr)) {
+                        Passenger passenger = new Passenger(name, age, pnr);
+                        railway.addPassenger(passenger);
+                    } else {
+                        System.out.println("✗ Passenger with PNR " + pnr + " already exists in queue.");
+                    }
+                    break;
+                
+                case 2:
+                    railway.bookSeat();
+                    break;
+                
+                case 3:
+                    railway.cancelBooking();
+                    break;
+                
+                case 4:
+                    railway.viewWaitingList();
+                    break;
+                
+                case 5:
+                    railway.displayStats();
+                    break;
+                
+                case 6:
+                    System.out.println("✓ Thank you for using Railway Waiting List System!");
+                    running = false;
+                    break;
+                
+                default:
+                    System.out.println("✗ Invalid choice. Please try again.");
+            }
+        }
+        
+        scanner.close();
+    }
+}
